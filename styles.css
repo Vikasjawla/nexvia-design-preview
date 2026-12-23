@@ -801,8 +801,16 @@ html:not(.js) .tour__foot { display: none; }
 .lead { font-size: clamp(1.1875rem, 1.05rem + .7vw, 1.4375rem); line-height: 1.45; font-weight: 600; letter-spacing: -.014em; }
 .prose > .lead { color: var(--teal-ink); max-width: 760px; }
 .checks { max-width: 880px !important; }
-@media (min-width: 700px) { .stages--5 { grid-template-columns: repeat(6, 1fr) !important; } .stages--5 li { grid-column: span 2; } .stages--5 li:nth-child(n+4), .stages--5 li:last-child { grid-column: span 3; } }
-@media (max-width: 699px) { .stages--5 { grid-template-columns: 1fr !important; } .stages--5 li, .stages--5 li:last-child { grid-column: auto; } .stages--5 a { flex-direction: row; justify-content: flex-start; align-items: baseline; } .stages--5 a::before { font-size: 1.125rem; } }
+/* The five checks: equal rows in one panel, joined by a line that draws down the numbers */
+.check5 { counter-reset: c; display: grid; grid-auto-rows: 1fr; border-radius: var(--r-l); background: var(--mist); padding: clamp(10px, 1.4vw, 16px); }
+.check5 li { counter-increment: c; position: relative; }
+.check5 a { position: relative; display: flex; align-items: center; height: 100%; text-wrap: balance; gap: clamp(14px, 2vw, 24px); min-height: 84px; padding: 14px clamp(12px, 1.8vw, 24px); border-radius: 20px; text-decoration: none; font-size: clamp(1.0625rem, 1rem + .35vw, 1.25rem); font-weight: 700; line-height: 1.3; letter-spacing: -.016em; transition: background-color .3s, box-shadow .4s; }
+.check5 a::before { content: counter(c); flex: none; position: relative; z-index: 1; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 14px; background: var(--ink); color: var(--teal); font-size: 1.125rem; letter-spacing: 0; }
+.check5 a::after { content: ""; flex: none; width: 40px; height: 40px; margin-left: auto; border-radius: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230a1717' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2.500v11M3.500 9 8 13.500 12.500 9'/%3E%3C/svg%3E") center / 16px no-repeat var(--teal-200); transition: background-color .3s, translate .45s var(--ease); }
+.check5 li + li::before { content: ""; position: absolute; z-index: 1; left: calc(clamp(12px, 1.8vw, 24px) + 18px); top: calc(-50% + 24px); bottom: calc(50% + 24px); width: 12px; background: var(--dot) 50% 100% / 0 0 no-repeat, linear-gradient(var(--teal) 0 0) 50% 0 / 2px 100% no-repeat, linear-gradient(var(--teal-300) 0 0) 50% 0 / 2px 100% no-repeat; }
+@media (max-width: 520px) { .check5 a { min-height: 76px; padding-block: 10px; } .check5 a::after { display: none; } }
+.check5 a:hover { background: var(--white); box-shadow: var(--shadow-s); }
+.check5 a:hover::after { background-color: var(--teal); translate: 0 4px; }
 .fig--wide img { aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 32%; }
 .tq { max-width: 880px !important; margin-block: 2.2em !important; border-radius: var(--r-l); padding: clamp(24px, 3.4vw, 44px); background: var(--mist); color: var(--ink); display: grid; gap: clamp(18px, 2vw, 26px); }
 .tq__top { display: flex; align-items: center; justify-content: space-between; }
@@ -1025,6 +1033,10 @@ html:has(.lb[open]) { overflow: hidden; }
   @keyframes from-right { from { opacity: .16; translate: 28px 0; } }
   @keyframes join { from { opacity: 0; scale: .2; } 60% { scale: 1.22; box-shadow: 0 0 0 9px rgb(92 198 199 / 35%); } }
   @keyframes link { from { background-size: 0 0, 0 2px; background-position: 0 50%, 0 50%; } 1% { background-size: 12px 12px, 0 2px; } 99% { background-size: 12px 12px, 100% 2px; background-position: 100% 50%, 0 50%; } }
+  .check5 { --t: .32s; }
+  .check5.armed a::before { animation: light .5s var(--ease) calc(var(--i) * var(--t)) both paused; }
+  .check5.armed li + li::before { animation: line-y var(--t) cubic-bezier(.45, 0, .4, 1) calc((var(--i) - 1) * var(--t) + .1s) both paused; }
+  .check5.is-in a::before { animation-play-state: running !important; }
   .split { --t: .34s; }
   .split.armed td:first-child > span { animation: from-left .6s var(--ease) calc(var(--i) * var(--t)) both paused; }
   .split.armed tbody tr::before { animation: link .55s cubic-bezier(.45, 0, .4, 1) calc(var(--i) * var(--t) + .22s) both paused; }

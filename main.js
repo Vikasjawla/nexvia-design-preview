@@ -84,7 +84,7 @@
   /* Step lines: wait below the fold, then draw once */
   if (!still) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px', threshold: .15 });
-    $$('.path, .flow7, .split').forEach(l => { [...(l.tBodies ? l.tBodies[0].rows : l.children)].forEach((li, i) => li.style.setProperty('--i', i)); if (l.getBoundingClientRect().top > innerHeight) { l.classList.add('armed'); io.observe(l); } });
+    $$('.path, .flow7, .split, .check5').forEach(l => { [...(l.tBodies ? l.tBodies[0].rows : l.children)].forEach((li, i) => li.style.setProperty('--i', i)); if (l.getBoundingClientRect().top > innerHeight) { l.classList.add('armed'); io.observe(l); } });
   }
 
   /* Count up once. The final figure is already in the page */
