@@ -83,8 +83,8 @@
 
   /* Step lines: wait below the fold, then draw once */
   if (!still) {
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -22% 0px', threshold: .2 });
-    $$('.path, .flow7').forEach(l => { [...l.children].forEach((li, i) => li.style.setProperty('--i', i)); if (l.getBoundingClientRect().top > innerHeight) { l.classList.add('armed'); io.observe(l); } });
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px', threshold: .15 });
+    $$('.path, .flow7, .split').forEach(l => { [...(l.tBodies ? l.tBodies[0].rows : l.children)].forEach((li, i) => li.style.setProperty('--i', i)); if (l.getBoundingClientRect().top > innerHeight) { l.classList.add('armed'); io.observe(l); } });
   }
 
   /* Count up once. The final figure is already in the page */
@@ -127,10 +127,11 @@
     steps.forEach(x => { io.observe(x); x.addEventListener('click', e => { if (!e.target.closest('a')) x.scrollIntoView({ block: 'center', behavior }); }); });
   });
 
-  /* Product tour: tabs, swipe and a six second turn. Any use of it stops the autoplay */
+  /* Product tour: turns every five seconds. Only the Pause button stops it for good. It waits while a
+     picture is open, during a swipe, and while someone is moving through it with the keyboard */
   $$('.tour').forEach(t => {
     const track = $('.tour__track', t), slides = $$('.tour__slide', t), pills = $$('[role=tab]', t), bars = $$('.tour__bars i', t), btn = $('.tour__play', t), list = $('.tabs', t);
-    let now = 0, wanted = !still, visible = false, moving = 0, timer;
+    let now = 0, wanted = !still, visible = false, held = false, tabbing = false, moving = 0, timer;
     const paint = i => {
       now = i;
       slides.forEach((x, n) => { x.classList.toggle('is-on', n === i); $('.tour__shot', x).tabIndex = n === i ? 0 : -1; });
@@ -139,21 +140,26 @@
       list.scrollTo({ left: pills[i].offsetLeft - (list.clientWidth - pills[i].offsetWidth) / 2, behavior });
     };
     const go = i => { moving = Date.now(); track.scrollTo({ left: slides[i].offsetLeft - track.offsetLeft - (track.clientWidth - slides[i].offsetWidth) / 2, behavior }); paint(i); };
-    const play = () => { t.classList.toggle('is-playing', wanted && visible); btn.textContent = wanted ? 'Pause' : 'Play'; };
-    const stop = () => { wanted = false; play(); };
+    const play = () => { t.classList.toggle('is-playing', wanted && visible && !held); btn.textContent = wanted ? 'Pause' : 'Play'; };
+    const hold = on => { held = on; play(); };
     pills.forEach((p, i) => {
-      p.addEventListener('click', () => { stop(); go(i); });
+      p.addEventListener('click', () => go(i));
       p.addEventListener('keydown', e => {
         const n = { ArrowRight: (i + 1) % pills.length, ArrowLeft: (i - 1 + pills.length) % pills.length, Home: 0, End: pills.length - 1 }[e.key];
         if (n === undefined) return;
-        e.preventDefault(); stop(); go(n); pills[n].focus({ preventScroll: true });
+        e.preventDefault(); go(n); pills[n].focus({ preventScroll: true });
       });
     });
     /* A click on a slide at the side brings it to the middle. Only the middle one opens large */
-    slides.forEach((s, i) => s.addEventListener('click', e => { if (i !== now) { e.stopPropagation(); stop(); go(i); } }, true));
+    slides.forEach((s, i) => s.addEventListener('click', e => { if (i !== now) { e.stopPropagation(); go(i); } else hold(true); }, true));
+    document.addEventListener('close', e => { if (e.target.matches('.lb')) hold(false); }, true);
     btn.addEventListener('click', () => { wanted = !wanted; play(); });
-    ['pointerdown', 'touchstart'].forEach(n => track.addEventListener(n, stop, { passive: true }));
-    track.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) stop(); }, { passive: true });
+    track.addEventListener('touchstart', () => hold(true), { passive: true });
+    ['touchend', 'touchcancel'].forEach(n => track.addEventListener(n, () => hold(false), { passive: true }));
+    document.addEventListener('keydown', e => { tabbing = e.key === 'Tab'; });
+    document.addEventListener('pointerdown', () => { tabbing = false; });
+    t.addEventListener('focusin', e => { if (tabbing && e.target !== btn) hold(true); });
+    t.addEventListener('focusout', () => { if (!$('.lb[open]')) hold(false); });
     track.addEventListener('scroll', () => { clearTimeout(timer); timer = setTimeout(() => {
       if (Date.now() - moving < 900) return;
       const mid = c => { const r = c.getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - innerWidth / 2); };
@@ -161,7 +167,7 @@
       if (i !== now) paint(i);
     }, 120); }, { passive: true });
     t.addEventListener('animationend', e => { if (e.animationName === 'fill') go((now + 1) % slides.length); });
-    new IntersectionObserver(es => { visible = es[0].isIntersecting; play(); }, { threshold: .5 }).observe(track);
+    new IntersectionObserver(es => { visible = es.at(-1).isIntersecting; play(); }, { threshold: .15 }).observe(track);
     paint(0); play();
   });
 

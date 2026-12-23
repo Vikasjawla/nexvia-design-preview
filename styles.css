@@ -525,7 +525,11 @@ html:has(.secnav) { scroll-padding-top: 28px; }
 .tour__bars i { width: clamp(36px, 6vw, 72px); height: 3px; border-radius: 3px; background: rgb(255 255 255 / 20%); overflow: hidden; }
 .tour__bars i::before { content: ""; display: block; height: 100%; background: var(--teal); transform-origin: 0 50%; transform: scaleX(0); }
 .tour__bars .is-done::before, .tour__bars .is-now::before { transform: none; }
-.tour.is-playing .is-now::before { animation: fill 6s linear; }
+.tour.is-playing .is-now::before { animation: fill 5s linear; }
+.tabs button { position: relative; overflow: hidden; }
+.tabs [aria-selected=true]::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--ink); opacity: .55; transform-origin: 0 50%; transform: scaleX(0); }
+.tour.is-playing .tabs [aria-selected=true]::after { animation: tabfill 5s linear; }
+@keyframes tabfill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .tour__play { min-height: 44px; min-width: 76px; padding: 0 16px; border: 1px solid var(--line-dark); border-radius: var(--r-s); font-size: .875rem; font-weight: 600; }
 .tour__play:hover { border-color: var(--teal); }
 html:not(.js) .tour__foot { display: none; }
@@ -554,13 +558,44 @@ html:not(.js) .tour__foot { display: none; }
   .fl .f-seg i { position: absolute; top: 27px; left: 56px; width: calc(100% - 32px); height: 2px; background: var(--teal); transform-origin: 0 50%; }
   .fl .f-x .f-seg i { width: calc(100% - 32px); }
 }
-.split { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: clamp(28px, 4vw, 56px); table-layout: fixed; }
-.split th, .split td { text-align: left; padding: clamp(13px, 1.5vw, 20px) clamp(14px, 2.2vw, 30px); line-height: 1.4; vertical-align: top; }
-.split th { font-size: clamp(1rem, .9rem + .5vw, 1.25rem); letter-spacing: -.015em; }
-.split td { border-top: 1px solid var(--g-200); color: var(--g-600); }
-.split th:first-child, .split td:first-child { background: var(--teal-200); color: var(--ink); font-weight: 600; border-color: rgb(36 119 121 / 18%); }
-.split th:first-child { border-radius: var(--r-m) var(--r-m) 0 0; }
-.split tr:last-child td:first-child { border-radius: 0 0 var(--r-m) var(--r-m); }
+/* Job side and books side: two panels, each row joined by a link that draws itself */
+.split { --link: 88px; display: block; width: 100%; margin-top: clamp(28px, 4vw, 56px); }
+.split thead, .split tbody { display: block; }
+.split tr { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--link) minmax(0, 1fr); }
+.split th, .split td { position: relative; text-align: left; color: var(--ink); background: linear-gradient(90deg, var(--teal), #74cfd0); }
+.split th + th, .split td + td { grid-column: 3; color: var(--white); background: linear-gradient(90deg, var(--ink), var(--ink-2)); }
+.split th { padding: clamp(24px, 2.8vw, 38px) clamp(20px, 2.6vw, 36px) clamp(14px, 1.6vw, 20px); font-size: clamp(1.1875rem, 1rem + .7vw, 1.5rem); font-weight: 700; line-height: 1.25; letter-spacing: -.022em; border-radius: var(--r-l) var(--r-l) 0 0; }
+.split td { display: flex; align-items: center; gap: 16px; min-height: 84px; padding: 14px clamp(20px, 2.6vw, 36px); font-weight: 600; line-height: 1.4; }
+.split td::before { content: ""; position: absolute; inset: 4px 10px; border-radius: 16px; background: rgb(255 255 255 / 34%); opacity: 0; transition: opacity .35s; }
+.split td + td::before { background: rgb(92 198 199 / 14%); }
+.split td > span { position: relative; text-wrap: balance; }
+.split tbody tr:last-child td { border-radius: 0 0 var(--r-l) var(--r-l); padding-bottom: 28px; min-height: 98px; }
+.split tbody tr:last-child td::before { bottom: 18px; }
+.split__i { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 14px; background: var(--ink); color: var(--teal); transition: scale .5s var(--ease); }
+.split td + td .split__i { background: rgb(92 198 199 / 16%); }
+.split__i svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+/* The link: a line from panel to panel, and a round join in the middle */
+.split tbody tr::before { content: ""; grid-area: 1 / 2; align-self: center; height: 12px; background: var(--dot) 100% 50% / 0 0 no-repeat, linear-gradient(90deg, var(--teal), var(--teal-ink)) 0 50% / 100% 2px no-repeat; }
+.split tbody tr::after { content: ""; grid-area: 1 / 2; place-self: center; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--teal-ink); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23247779' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.500 3.500 2 8l3.500 4.500M10.500 3.500 14 8l-3.500 4.500'/%3E%3C/svg%3E") center / 15px no-repeat var(--white); transition: scale .5s var(--ease), box-shadow .35s; }
+.split tbody tr:last-child::before, .split tbody tr:last-child::after { translate: 0 -7px; }
+@media (hover: hover) {
+  .split tbody tr:hover td::before { opacity: 1; }
+  .split tbody tr:hover .split__i { scale: 1.1; }
+  .split tbody tr:hover::after { scale: 1.18; box-shadow: 0 0 0 7px rgb(92 198 199 / 28%); }
+}
+@media (max-width: 900px) { .split { --link: 56px; } .split__i { width: 42px; height: 42px; border-radius: 12px; } .split td { gap: 12px; } }
+@media (max-width: 640px) {
+  /* Phones: each pair becomes one card, job side on top, books side below */
+  .split thead tr { grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .split th, .split th + th { grid-column: auto; padding: 12px 14px; border-radius: 14px; font-size: .9375rem; line-height: 1.3; letter-spacing: -.01em; }
+  .split tbody { display: grid; gap: 14px; }
+  .split tbody tr { grid-template-columns: 1fr; }
+  .split td, .split tbody tr:last-child td { min-height: 74px; padding: 14px 18px; border-radius: 20px 20px 0 0; }
+  .split td + td, .split tbody tr:last-child td + td { grid-column: 1; border-radius: 0 0 20px 20px; }
+  .split tbody tr::before { display: none; }
+  .split tbody tr::after, .split tbody tr:last-child::after { grid-area: auto; position: absolute; left: 24px; top: 50%; width: 30px; height: 30px; margin: -15px 0 0; rotate: 90deg; translate: 0 0; }
+  .split td + td { padding-top: 22px !important; }
+}
 
 /* Integrations */
 .int__logo { width: 100%; height: 132px; display: grid; place-items: center; border-radius: 14px; margin-bottom: 14px; background: radial-gradient(100% 140% at 100% 0, var(--ink-3), transparent 70%), var(--ink); }
@@ -964,6 +999,16 @@ html:has(.lb[open]) { overflow: hidden; }
   .path.armed li:not(:last-child)::after { animation: line-y var(--t) cubic-bezier(.45, 0, .4, 1) calc(var(--i) * var(--t) + .1s) both paused; }
   .flow7.armed li + li::before { animation: line-x var(--t) cubic-bezier(.45, 0, .4, 1) calc((var(--i) - 1) * var(--t) + .1s) both paused; }
   @media (min-width: 900px) { .path.armed li:not(:last-child)::after { animation-name: line-x; } }
+  @keyframes from-left { from { opacity: .16; translate: -28px 0; } }
+  @keyframes from-right { from { opacity: .16; translate: 28px 0; } }
+  @keyframes join { from { opacity: 0; scale: .2; } 60% { scale: 1.22; box-shadow: 0 0 0 9px rgb(92 198 199 / 35%); } }
+  @keyframes link { from { background-size: 0 0, 0 2px; background-position: 0 50%, 0 50%; } 1% { background-size: 12px 12px, 0 2px; } 99% { background-size: 12px 12px, 100% 2px; background-position: 100% 50%, 0 50%; } }
+  .split { --t: .34s; }
+  .split.armed td:first-child > span { animation: from-left .6s var(--ease) calc(var(--i) * var(--t)) both paused; }
+  .split.armed tbody tr::before { animation: link .55s cubic-bezier(.45, 0, .4, 1) calc(var(--i) * var(--t) + .22s) both paused; }
+  .split.armed tbody tr::after { animation: join .6s var(--ease) calc(var(--i) * var(--t) + .42s) both paused; }
+  .split.armed td + td > span { animation: from-right .6s var(--ease) calc(var(--i) * var(--t) + .58s) both paused; }
+  .split.is-in td > span, .split.is-in tbody tr::before, .split.is-in tbody tr::after { animation-play-state: running !important; }
   .armed.is-in li::before, .armed.is-in li:not(:last-child)::after, .armed.is-in li + li::before, .armed.is-in .flow7__i { animation-play-state: running !important; }
 }
 @media (prefers-reduced-motion: reduce) {
