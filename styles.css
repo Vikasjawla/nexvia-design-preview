@@ -804,10 +804,25 @@ html:not(.js) .tour__foot { display: none; }
 @media (min-width: 700px) { .stages--5 { grid-template-columns: repeat(6, 1fr) !important; } .stages--5 li { grid-column: span 2; } .stages--5 li:nth-child(n+4), .stages--5 li:last-child { grid-column: span 3; } }
 @media (max-width: 699px) { .stages--5 { grid-template-columns: 1fr !important; } .stages--5 li, .stages--5 li:last-child { grid-column: auto; } .stages--5 a { flex-direction: row; justify-content: flex-start; align-items: baseline; } .stages--5 a::before { font-size: 1.125rem; } }
 .fig--wide img { aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 32%; }
-.tq { max-width: 800px !important; margin-block: 2em !important; border-radius: var(--r-m); padding: clamp(24px, 3.2vw, 40px); background: var(--mist); display: grid; gap: 22px; }
-.tq blockquote p { font-size: clamp(1.125rem, 1rem + .6vw, 1.375rem); line-height: 1.45; font-weight: 500; letter-spacing: -.012em; }
-.tq--now { background: radial-gradient(100% 120% at 100% 0, var(--teal-deep), transparent 72%), var(--ink); color: var(--white); }
-.tq--now blockquote p { color: var(--white); }
+.tq { max-width: 880px !important; margin-block: 2.2em !important; border-radius: var(--r-l); padding: clamp(24px, 3.4vw, 44px); background: var(--mist); color: var(--ink); display: grid; gap: clamp(18px, 2vw, 26px); }
+.tq__top { display: flex; align-items: center; justify-content: space-between; }
+.tq__when { padding: 6px 16px; border-radius: 99px; font-size: .875rem; font-weight: 700; line-height: 1.4; color: var(--teal-deep); box-shadow: inset 0 0 0 1.5px var(--teal-ink); }
+.tq__mark { width: 48px; height: 36px; fill: var(--teal-300); }
+.tq blockquote p { color: inherit; font-size: clamp(1.1875rem, 1rem + .95vw, 1.625rem); line-height: 1.4; font-weight: 600; letter-spacing: -.018em; text-wrap: pretty; }
+.tq figcaption { display: flex; align-items: center; gap: 14px; padding-top: clamp(18px, 2vw, 26px); border-top: 1px solid var(--teal-200); }
+.tq__a { flex: none; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--ink); color: var(--teal); font-weight: 700; font-size: 1rem; line-height: 1; }
+.tq__who { flex: 1; min-width: 0; line-height: 1.4; }
+.tq__who b { display: block; font-size: 1.0625rem; }
+.tq__who > span { display: block; font-size: .9375rem; color: var(--g-600); }
+.tq figcaption img { flex: none; width: 104px; height: auto; filter: brightness(0); opacity: .62; }
+.tq--now { background: radial-gradient(90% 130% at 100% 0, #2b6263, transparent 70%), var(--ink); color: var(--white); box-shadow: var(--shadow-m); }
+.tq--now .tq__when { background: var(--teal); color: var(--ink); box-shadow: none; }
+.tq--now .tq__mark { fill: var(--teal); }
+.tq--now figcaption { border-color: var(--line-dark); }
+.tq--now .tq__a { background: var(--teal); color: var(--ink); }
+.tq--now .tq__who > span { color: var(--on-dark); }
+.tq--now figcaption img { filter: none; opacity: .9; }
+@media (max-width: 520px) { .tq figcaption { flex-wrap: wrap; } .tq__who { flex: 1 1 calc(100% - 62px); } .tq figcaption img { width: 88px; margin-left: 62px; } }
 .cap::first-letter { text-transform: uppercase; }
 
 .fig { max-width: 880px !important; margin-top: 1.6em !important; margin-bottom: 2.4em; }
@@ -827,9 +842,12 @@ html:not(.js) .tour__foot { display: none; }
 .box--key p:last-child { font-weight: 500; }
 .box--ink { background: radial-gradient(120% 160% at 100% 0, var(--ink-3), transparent 70%), var(--ink); color: var(--white); }
 .box--ink .box__t { color: var(--teal); }
-.pull { max-width: 800px !important; margin-block: 2em !important; padding: 6px 0 0; }
-.pull p { font-size: clamp(1.4375rem, 1.05rem + 1.7vw, 2.125rem); line-height: 1.25; letter-spacing: -.028em; font-weight: 600; text-wrap: balance; }
-.pull::before { content: ""; display: block; width: 46px; height: 24px; margin-bottom: 18px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 24'%3E%3Cpath d='M1 1l22 10L45 1v11L23 23 1 12z' fill='%235cc6c7'/%3E%3C/svg%3E") left / contain no-repeat; }
+.pull { position: relative; isolation: isolate; overflow: clip; max-width: 880px !important; margin-block: 2.6em !important; border-radius: var(--r-l); padding: clamp(32px, 5vw, 64px) clamp(24px, 4vw, 56px); background: linear-gradient(115deg, var(--teal) 30%, #8ad9da); color: var(--ink); }
+.pull p { max-width: 17em; font-size: clamp(1.5rem, 1.1rem + 1.9vw, 2.375rem); line-height: 1.24; letter-spacing: -.03em; font-weight: 700; text-wrap: balance; }
+/* The chevron from the Nexvia mark, turned on its side and running off the edge */
+.pull::before { content: ""; position: absolute; z-index: -1; right: -36px; top: 50%; translate: 0 -50%; width: 300px; height: 132%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 320' fill='none'%3E%3Cpath d='M20 0h62l78 160-78 160H20l78-160z' fill='%23fff' fill-opacity='.2'/%3E%3Cpath d='M112 0h62l78 160-78 160h-62l78-160z' fill='%23fff' fill-opacity='.34'/%3E%3C/svg%3E") center / contain no-repeat; }
+.hl { background: linear-gradient(rgb(255 255 255 / 72%) 0 0) 0 88% / 100% .36em no-repeat; }
+@media (max-width: 700px) { .pull::before { opacity: .55; right: -110px; } }
 
 .facts { display: grid; gap: 0; }
 .facts li { padding: 18px 0; border-top: 1px solid var(--g-200); color: #263232; }
@@ -977,10 +995,14 @@ html:has(.lb[open]) { overflow: hidden; }
 
   @keyframes rise { from { opacity: 0; translate: 0 36px; } }
   @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes mark { from { background-size: 0 .36em; } }
+  @keyframes glide { from { transform: translateX(-120px); opacity: 0; } }
   @keyframes draw { from { transform: scaleX(0); } }
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     .rise > * { animation: rise linear backwards; animation-timeline: view(); animation-range: entry 0% entry 55%; }
     .draw { animation: draw linear backwards; animation-timeline: view(); animation-range: entry 60% cover 42%; }
+    .hl { animation: mark linear backwards; animation-timeline: view(); animation-range: entry 100% cover 48%; }
+    .pull::before { animation: glide linear backwards; animation-timeline: view(); animation-range: entry 0% cover 48%; }
     .progress { animation: grow linear both; animation-timeline: scroll(root); }
   }
   @supports not ((animation-timeline: view()) and (animation-range: entry)) {
