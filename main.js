@@ -84,7 +84,7 @@
   /* Step lines: wait below the fold, then draw once */
   if (!still) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px', threshold: .15 });
-    $$('.path, .flow7, .split, .check5').forEach(l => { [...(l.tBodies ? l.tBodies[0].rows : l.children)].forEach((li, i) => li.style.setProperty('--i', i)); if (l.getBoundingClientRect().top > innerHeight) { l.classList.add('armed'); io.observe(l); } });
+    $$('.path, .split, .check5').forEach(l => { [...(l.tBodies ? l.tBodies[0].rows : l.children)].forEach((li, i) => li.style.setProperty('--i', i)); if (l.getBoundingClientRect().top > innerHeight) { l.classList.add('armed'); io.observe(l); } });
   }
 
   /* Count up once. The final figure is already in the page */
@@ -125,6 +125,33 @@
     set(0);
     const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && set(steps.indexOf(e.target))), { rootMargin: '-50% 0px -50% 0px' });
     steps.forEach(x => { io.observe(x); x.addEventListener('click', e => { if (!e.target.closest('a')) x.scrollIntoView({ block: 'center', behavior }); }); });
+  });
+
+  /* Boxed colour sections open to the full width once, when they come into view */
+  if (!still) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-wide'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -45% 0px' });
+    $$('.panel').forEach(p => io.observe(p));
+  }
+
+  /* Seven steps: the card passing just under the numbered bar is the current one, in both places */
+  $$('.acts').forEach(s => {
+    const bar = $('.acts__bar', s), list = $('.flow7', s), links = $$('a', list), cards = links.map(a => document.getElementById(a.hash.slice(1)));
+    let io;
+    const set = i => {
+      links.forEach((a, n) => n === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+      cards.forEach((c, n) => c.classList.toggle('card--teal', n === i));
+      if (list.scrollWidth > list.clientWidth) list.scrollTo({ left: links[i].parentElement.offsetLeft - (list.clientWidth - links[i].offsetWidth) / 2, behavior });
+    };
+    const watch = () => {
+      const h = bar.offsetHeight, line = Math.round(parseFloat(getComputedStyle(bar).top) + h + 72);
+      s.style.setProperty('--bar', h + 'px');
+      io?.disconnect();
+      io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && set(cards.indexOf(e.target))), { rootMargin: `-${line}px 0px -${Math.max(0, innerHeight - line - 1)}px 0px` });
+      cards.forEach(c => io.observe(c));
+    };
+    set(0);
+    new ResizeObserver(watch).observe(bar);
+    addEventListener('resize', watch);
   });
 
   /* Product tour: turns every five seconds. Only the Pause button stops it for good. It waits while a
