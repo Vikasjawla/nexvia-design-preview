@@ -81,6 +81,12 @@
     b.addEventListener('click', () => { const on = rest.classList.toggle('is-open'); b.setAttribute('aria-expanded', on); label(on); });
   });
 
+  /* Step lines: wait below the fold, then draw once */
+  if (!still) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -22% 0px', threshold: .2 });
+    $$('.path, .flow7').forEach(l => { [...l.children].forEach((li, i) => li.style.setProperty('--i', i)); if (l.getBoundingClientRect().top > innerHeight) { l.classList.add('armed'); io.observe(l); } });
+  }
+
   /* Count up once. The final figure is already in the page */
   if (!still) {
     const io = new IntersectionObserver(es => es.forEach(e => {
